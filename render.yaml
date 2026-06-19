@@ -1,0 +1,28 @@
+# Render Blueprint — AI Marketplace Listing Generator (Next.js 15)
+# Deploy: Render Dashboard → New → Blueprint → pick this repo.
+# Render auto-injects PORT; `next start -p $PORT` binds to it.
+services:
+  - type: web
+    name: marketplace-listing-generator
+    runtime: node
+    plan: free
+    region: singapore # closest to PH; change if you prefer
+    buildCommand: npm ci && npm run build
+    startCommand: npx next start -p $PORT
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # --- Secrets: set the values in the Render dashboard, never commit them ---
+      - key: OPENAI_API_KEY
+        sync: false # server-side only (AC-15/AC-21)
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+      # --- Optional overrides (defaults live in the code) ---
+      # - key: OPENAI_BASE_URL
+      #   value: https://api.groq.com/openai/v1
+      # - key: OPENAI_MODEL
+      #   value: llama-3.3-70b-versatile
