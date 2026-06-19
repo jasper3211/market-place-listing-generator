@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
@@ -14,7 +13,6 @@ import { AuthError, AuthField, AuthNotice } from "@/components/auth/auth-field";
 import { Button } from "@/components/ui/button";
 
 export default function RegisterPage() {
-  const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -46,7 +44,7 @@ export default function RegisterPage() {
     if (error) {
       setFormError(
         /already|registered|exists/i.test(error.message)
-          ? "An account with this email already exists. Please log in instead."
+          ? "This email is already registered. Please proceed to the login page."
           : error.message
       );
       return;
@@ -55,16 +53,16 @@ export default function RegisterPage() {
     // already exists returns no error but a user with an empty identities
     // array (and no session). Treat that as "already registered".
     if (data.user && data.user.identities?.length === 0) {
-      setFormError("An account with this email already exists. Please log in instead.");
+      setFormError("This email is already registered. Please proceed to the login page.");
       return;
     }
-    // Email confirmation off → session returned → auto-login (AC). On → confirm.
+    // New account created. With email confirmation off, Supabase returns a
+    // session and would auto-login — but we don't want to drop the user on the
+    // dashboard. Clear that session and direct them to log in explicitly.
     if (data.session) {
-      router.push("/");
-      router.refresh();
-    } else {
-      setNotice("Account created. Check your email to confirm, then log in.");
+      await supabase.auth.signOut();
     }
+    setNotice("Account created! Please proceed to the login page to sign in.");
   }
 
   return (
