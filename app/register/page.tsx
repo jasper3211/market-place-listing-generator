@@ -46,9 +46,16 @@ export default function RegisterPage() {
     if (error) {
       setFormError(
         /already|registered|exists/i.test(error.message)
-          ? "An account with this email already exists."
+          ? "An account with this email already exists. Please log in instead."
           : error.message
       );
+      return;
+    }
+    // Supabase email-enumeration protection: signing up with an email that
+    // already exists returns no error but a user with an empty identities
+    // array (and no session). Treat that as "already registered".
+    if (data.user && data.user.identities?.length === 0) {
+      setFormError("An account with this email already exists. Please log in instead.");
       return;
     }
     // Email confirmation off → session returned → auto-login (AC). On → confirm.
