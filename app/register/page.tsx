@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 
 export default function RegisterPage() {
   const [formError, setFormError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [registered, setRegistered] = useState(false);
   const [loading, setLoading] = useState(false);
   const {
     register,
@@ -31,7 +31,6 @@ export default function RegisterPage() {
       return;
     }
     setFormError(null);
-    setNotice(null);
     setLoading(true);
     const supabase = createClient();
     const { data, error } = await supabase.auth.signUp({
@@ -58,11 +57,32 @@ export default function RegisterPage() {
     }
     // New account created. With email confirmation off, Supabase returns a
     // session and would auto-login — but we don't want to drop the user on the
-    // dashboard. Clear that session and direct them to log in explicitly.
+    // dashboard. Clear that session and show the success panel so the user logs
+    // in explicitly (no redirect).
     if (data.session) {
       await supabase.auth.signOut();
     }
-    setNotice("Account created! Please proceed to the login page to sign in.");
+    setRegistered(true);
+  }
+
+  // After a successful signup we don't redirect — show a confirmation panel and
+  // let the user click through to the login page themselves.
+  if (registered) {
+    return (
+      <AuthCard
+        title="Account created!"
+        subtitle="Your account is ready. Please log in to continue."
+      >
+        <div className="space-y-4">
+          <AuthNotice message="Your account was created successfully. Please proceed to the login page to sign in." />
+          <Link href="/login" className="block">
+            <Button size="lg" className="w-full">
+              Go to login
+            </Button>
+          </Link>
+        </div>
+      </AuthCard>
+    );
   }
 
   return (
@@ -80,7 +100,6 @@ export default function RegisterPage() {
     >
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         {formError && <AuthError message={formError} />}
-        {notice && <AuthNotice message={notice} />}
 
         <AuthField
           id="email"
